@@ -10,9 +10,11 @@ import ToggleCard from './components/ToggleCard';
 
 export default function App() {
   const [msg, setMsg] = useState('');
-
+  
+  const API = import.meta.env.VITE_API_URL;
+  
   useEffect(() => {
-    fetch('/api/hola/')
+    fetch(`${API}/api/hola/`)
       .then(r => r.json())
       .then(d => setMsg(d.mensaje));
   }, []);
