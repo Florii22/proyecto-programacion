@@ -1,0 +1,66 @@
+services:
+  
+  # BASE DE DATOS: PostgreSQL
+  db:
+    image: postgres:16
+    container_name: appX-db
+    restart: always
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - appX-db-data:/var/lib/postgresql/data
+    networks:
+      - nginx-proxy
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
+  # BACKEND: Django
+  backend:
+    build: ./backend
+    container_name: appX-backend
+    restart: always
+    depends_on:
+      - db
+    environment:
+      - VIRTUAL_HOST=api.appX.academia.ar
+      - VIRTUAL_PORT=8000
+      - LETSENCRYPT_HOST=api.appX.academia.ar
+      - LETSENCRYPT_EMAIL=admin@academia.ar
+      - DJANGO_ALLOWED_HOSTS=api.appX.academia.ar,localhost,127.0.0.1
+      - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    networks:
+      - nginx-proxy
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  # FRONTEND: React + Nginx
+  frontend:
+    build: ./frontend
+    container_name: appX-frontend
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      - VIRTUAL_HOST=appX.academia.ar
+      - VIRTUAL_PORT=80
+      - LETSENCRYPT_HOST=appX.academia.ar
+      - LETSENCRYPT_EMAIL=admin@academia.ar
+    networks:
+      - nginx-proxy
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+volumes:
+  appX-db-data:
+
+networks:
+  nginx-proxy:
+    external: true

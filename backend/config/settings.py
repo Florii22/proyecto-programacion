@@ -10,6 +10,9 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
+import dj_database_url
+
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -25,7 +28,11 @@ SECRET_KEY = 'django-insecure-p5(!en%$91-mw-2g3h6(k#z@ovx$1cw31ity*c97i1&slpi*u^
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# Dominios permitidos para el servidor
+ALLOWED_HOSTS = os.environ.get(
+    "DJANGO_ALLOWED_HOSTS",
+    "api.appX.academia.ar,localhost,127.0.0.1"
+).split(",")
 
 
 # Application definition
@@ -76,10 +83,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
+    "default": dj_database_url.config(
+        default=os.environ.get("DATABASE_URL"),
+        conn_max_age=600,
+    )
 }
 
 
@@ -117,9 +124,17 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = "static/"
+STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
-# Permitir llamadas desde React
+# Permite que tu frontend acceda a la API
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",  # La dirección donde corre tu Vite+React
+    "https://appX.academia.ar", # Reemplaza X por tu grupo
+    "http://localhost:5173",    # Para desarrollo local
+]
+
+# Configuración CSRF para frontend
+CSRF_TRUSTED_ORIGINS = [
+    "https://appX.academia.ar",
+    "https://api.appX.academia.ar"
 ]
